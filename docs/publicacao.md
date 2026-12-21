@@ -24,7 +24,7 @@ O painel fica em `http://localhost:8080/painel/` (em localhost, sem Supabase, ab
 
 1. No repositório, vá em **Settings → Pages**.
 2. Em **Source**, escolha **Deploy from a branch**, depois a branch `main` e a pasta `/ (root)`.
-3. Salve. Em cerca de um minuto, o site estará em `https://<usuario>.github.io/<repositorio>/`.
+3. Salve. Em cerca de um minuto, o site estará em `https://<usuario>.github.io/<repositorio>/`. Para este repositório: https://roger-mont.github.io/gear-site/
 4. *(Opcional)* Para usar um domínio próprio, preencha **Custom domain** e crie um registro `CNAME` no seu provedor de DNS.
 
 Cada `git push` na `main` atualiza o site.
@@ -39,18 +39,24 @@ Cada `git push` na `main` atualiza o site.
 
 | Modo | Passos |
 |---|---|
-| **Sem Supabase** | Painel → edite → aba **Publicar** → **Baixar dados.js** → substitua `js/dados.js` no repositório (pelo site do GitHub: *Add file → Upload files*) → commit. A hospedagem atualiza sozinha. |
-| **Com Supabase** | Painel → entrar → edite → **Publicar no site**. Pronto, sem commit. |
+| **Com Supabase** (configurado) | `/painel/` → senha + código → edite → **Publicar no site**. Pronto, sem commit. |
+| **Sem Supabase** | Em `localhost`: painel → edite → aba **Publicar** → **Baixar dados.js** → substitua `js/dados.js` no repositório → commit. A hospedagem atualiza sozinha. |
 
-Fotos sem Supabase: suba os arquivos na pasta `img/` e use o caminho (`img/minha-foto.jpg`) no painel.
+De vez em quando, vale baixar a *Cópia de segurança (dados.js)* no painel e fazer commit dela: é o conteúdo reserva se o Supabase sair do ar.
 
-## Supabase (edição ao vivo)
+## Supabase
 
-Passo a passo completo em [supabase.md](supabase.md). Resumo:
+O site já está ligado ao projeto **gear-site**. Situação, pendências e como recriar: [supabase.md](supabase.md). Segurança: [seguranca.md](seguranca.md).
 
-1. Crie um projeto em supabase.com e rode `supabase.sql` no **SQL Editor**.
-2. Crie o usuário de quem vai editar em **Authentication → Users**.
-3. Preencha `url` e `chave` (anon) em `js/config.js` e faça commit.
+## Endereços
+
+| | |
+|---|---|
+| Site | https://roger-mont.github.io/gear-site/ |
+| Projetos | https://roger-mont.github.io/gear-site/projetos.html |
+| Painel | https://roger-mont.github.io/gear-site/painel/ |
+
+O painel precisa da barra no fim (`/painel/`). Sem ela, o GitHub Pages redireciona sozinho.
 
 ## Antes de publicar
 
@@ -58,3 +64,4 @@ Passo a passo completo em [supabase.md](supabase.md). Resumo:
 - [ ] Clicar em todos os filtros e no carrossel.
 - [ ] Conferir se o console (F12) não mostra erros.
 - [ ] Se trocou cores, conferir se o painel não mostra aviso de contraste.
+- [ ] Abrir `/painel/` numa aba anônima e conferir se pede login.

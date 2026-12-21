@@ -1,6 +1,6 @@
 # Arquitetura
 
-O site usa só HTML, CSS e JavaScript, **sem build, sem framework e sem dependências**. Qualquer servidor de arquivos estáticos serve. O Supabase é opcional e é acessado pela API REST com `fetch`, sem biblioteca.
+O site usa só HTML, CSS e JavaScript, **sem build, sem framework e sem dependências**. Qualquer servidor de arquivos estáticos serve. O conteúdo publicado e o login ficam no Supabase (projeto **gear-site**), acessado pela API REST com `fetch`, sem biblioteca. Com `js/config.js` vazio, o site funciona só com o `dados.js`.
 
 ## Arquivos
 
@@ -8,15 +8,15 @@ O site usa só HTML, CSS e JavaScript, **sem build, sem framework e sem dependê
 |---|---|---|
 | `index.html` | ~200 | Página inicial: topo, “o que fazemos”, linha do tempo, conquistas, equipe, apoio, chamada, rodapé |
 | `projetos.html` | ~110 | Página Projetos, com o script da página no próprio arquivo (filtros e cartões) |
-| `painel/index.html` | ~110 | Painel na rota `/painel/` (`noindex`), com `<base href="../">` para usar os mesmos arquivos da raiz |
+| `painel/index.html` | ~112 | Painel na rota `/painel/` (`noindex`), com `<base href="../">` para usar os mesmos arquivos da raiz |
 | `css/estilo.css` | ~275 | Estilo das páginas públicas: variáveis, componentes, molduras, enfeites, animações |
 | `js/dados.js` | ~465 | **Conteúdo** (`window.GEAR_DADOS`); ver [conteudo.md](conteudo.md) |
-| `js/config.js` | 7 | Endereço e chave pública do Supabase (`window.GEAR_NUVEM`) |
-| `js/comum.js` | ~285 | Biblioteca compartilhada (`window.GEAR`) |
-| `js/nuvem.js` | ~100 | Integração com o Supabase (`GEAR.nuvem`, `GEAR.iniciar`) |
+| `js/config.js` | 9 | Endereço e chave pública do Supabase (`window.GEAR_NUVEM`) |
+| `js/comum.js` | ~270 | Biblioteca compartilhada (`window.GEAR`) |
+| `js/nuvem.js` | ~150 | Integração com o Supabase: leitura, login em 2 etapas, publicação, fotos (`GEAR.nuvem`, `GEAR.iniciar`) |
 | `js/inicio.js` | ~150 | Monta a página inicial a partir dos dados |
-| `js/admin.js` | ~390 | Painel: abas, formulários, rascunho, importar/exportar, login e publicação |
-| `supabase.sql` | ~56 | Tabelas, histórico, regras de acesso e bucket de fotos |
+| `js/admin.js` | ~450 | Painel: telas de login e 2FA, abas, formulários, rascunho, importar/exportar, publicação |
+| `supabase.sql` | ~90 | Tabelas, editores, funções no schema `privado`, regras RLS e bucket de fotos |
 | `img/` | — | Logos (GEAR e UEA) e fotos |
 
 Os scripts carregam nesta ordem, em todas as páginas:
@@ -60,9 +60,41 @@ flowchart LR
 - Lê com `GEAR.dados()`, edita uma cópia e salva o rascunho 300 ms depois da última tecla.
 - **Sem Supabase**, *Baixar dados.js* serializa o objeto (`window.GEAR_DADOS = {...};`) para substituir o arquivo do repositório.
 - **Com Supabase**:
-  - `portao()` pede login (`/auth/v1/token`), e a sessão fica em `gear-sessao-v1`, com renovação automática.
-  - *Publicar no site* faz um upsert em `site`, e o trigger guarda a versão anterior em `site_historico` (últimas 50).
-  - As fotos vão para o bucket público `fotos` e só a URL fica nos dados.
+  - o login segue o fluxo abaixo, e a sessão fica em `sessionStorage['gear-sessao-v1']`, renovada sozinha antes de vencer;
+  - *Publicar no site* faz um upsert em `site`, e o trigger guarda a versão anterior em `site_historico` (últimas 50);
+  - as fotos vão para o bucket público `fotos` e só a URL fica nos dados.
+- **Sem Supabase:** o painel só abre em `localhost`, `127.0.0.1` ou `file:`. Em outro endereço, mostra "Painel indisponível".
+
+### Fluxo de login
+
+```mermaid
+flowchart TD
+  A["/painel/"] --> B{Supabase configurado?}
+  B -->|não| L{localhost?}
+  L -->|sim| P[Painel em modo local]
+  L -->|não| X[Painel indisponível]
+  B -->|sim| S{Sessão aal2 válida<br>nesta aba?}
+  S -->|sim| P2[Painel]
+  S -->|não| E[E-mail e senha<br>POST /auth/v1/token]
+  E -->|erro| E
+  E --> F{Tem fator TOTP<br>verificado?}
+  F -->|sim| C[Pede o código]
+  F -->|não| Q[Cria o fator<br>POST /auth/v1/factors<br>mostra QR code]
+  Q --> C
+  C -->|challenge + verify| V[Sessão aal2]
+  V --> ED{Está em editores?}
+  ED -->|não| N[Sem permissão<br>encerra a sessão]
+  ED -->|sim| P2
+  P2 -.->|30 min sem uso| E
+```
+
+| Função (`admin.js`) | Faz |
+|---|---|
+| `portao(depois)` | Tela de e-mail e senha |
+| `segundaEtapa(depois)` | Decide entre cadastrar o autenticador ou pedir o código |
+| `pedirCodigo(id, depois, cadastro)` | Tela do código (com QR code e chave no primeiro acesso), verificação e checagem de editor |
+| `vigiarInatividade()` | Sai depois de 30 min sem clique, tecla ou rolagem |
+| `bloqueado()` | Tela "Painel indisponível" (sem Supabase fora de localhost) |
 
 ## `comum.js`: API de `window.GEAR`
 
@@ -90,7 +122,7 @@ flowchart LR
 
 | Função | Requisição |
 |---|---|
-| `ativa` | `true` se `config.js` tem `url` e `chave` |
+| `ativa` | `true` se `config.js` tem `url` e `chave`. Uma chave JWT (`eyJ…`) também vai no `Authorization`; uma `sb_publishable_…`, só no `apikey` |
 | `carregar()` | `GET /rest/v1/site?id=eq.principal&select=dados` |
 | `entrar(email, senha)`, `sair()`, `logado()`, `completo()`, `email()` | `POST /auth/v1/token?grant_type=password` (e `refresh_token`). `completo()` = sessão com 2 etapas (`aal2`) |
 | `fatores()`, `cadastrar2fa()`, `verificar2fa(id, código)` | `GET /auth/v1/user`, `POST /auth/v1/factors`, `/factors/{id}/challenge` e `/verify` (TOTP) |
@@ -98,7 +130,7 @@ flowchart LR
 | `publicar(dados)` | `POST /rest/v1/site?on_conflict=id` com `Prefer: resolution=merge-duplicates` |
 | `enviarFoto(arquivo)` | `POST /storage/v1/object/fotos/<nome>` e devolve a URL pública |
 
-A chave pública (anon/publishable) pode ficar no código. Quem protege a escrita são as regras de RLS em `supabase.sql`: leitura pública; escrita só quando `pode_editar()` é verdadeiro, ou seja, a conta está em `editores` **e** o token é `aal2` (senha + código). A sessão fica em `sessionStorage` e expira após 30 min sem uso.
+A chave pública (anon/publishable) pode ficar no código. Quem protege a escrita são as regras de RLS em `supabase.sql`: leitura pública; escrita só quando `privado.pode_editar()` é verdadeiro, ou seja, a conta está em `editores` **e** o token é `aal2` (senha + código). A sessão fica em `sessionStorage` e expira após 30 min sem uso.
 
 ## Tema
 

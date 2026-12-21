@@ -6,7 +6,7 @@
 
 <p align="center">
   Landing page do <b>GEAR – Grupo de Estudos Aplicados à Robótica</b> da Escola Superior de Tecnologia da Universidade do Estado do Amazonas (EST/UEA), em Manaus.<br>
-  HTML, CSS e JavaScript puros, com um painel escondido para editar tudo sem programar.
+  HTML, CSS e JavaScript puros, com um painel protegido por login em duas etapas para editar tudo sem programar.
 </p>
 
 <p align="center">
@@ -17,15 +17,26 @@
 
 ## Sumário
 
+- [Links](#links)
 - [O que tem no site](#o-que-tem-no-site)
 - [Começar em 1 minuto](#começar-em-1-minuto)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Painel de edição](#painel-de-edição)
 - [Publicar mudanças](#publicar-mudanças)
+- [Segurança](#segurança)
 - [Design (quadro estilo Figma)](#design-quadro-estilo-figma)
 - [Tecnologias](#tecnologias)
 - [Documentação completa](#documentação-completa)
 - [Créditos](#créditos)
+
+## Links
+
+| | |
+|---|---|
+| Site | https://roger-mont.github.io/gear-site/ *(depois de ligar o GitHub Pages: [publicacao.md](docs/publicacao.md#github-pages-grátis))* |
+| Painel | https://roger-mont.github.io/gear-site/painel/ |
+| Banco e login | Supabase, projeto **gear-site** (São Paulo) |
+| Quadro de design | https://claude.ai/artifact/RgcKZEiRt878zmbnuNXWZr |
 
 ## O que tem no site
 
@@ -39,7 +50,8 @@ Destaques:
 
 - **Tudo editável sem código:** textos de cada seção, esconder seções, cores (4 paletas prontas ou seletor de cor), fotos, logos.
 - **6 molduras de foto** (polaroid com fita, polaroid reta, só fita, papel rasgado, cartão roxo, sem moldura) e **9 conjuntos de enfeites** opcionais com 16 peças de LEGO, eletrônica e mecânica.
-- **Edição ao vivo opcional com Supabase:** login no painel e botão “Publicar no site”, sem trocar arquivo.
+- **Edição ao vivo com Supabase:** botão “Publicar no site”, sem trocar arquivo nem fazer commit.
+- **Login forte:** senha + código de aplicativo autenticador, lista de editores e regras no banco.
 - **Animações discretas** ao rolar e entre páginas, desligadas para quem prefere menos movimento.
 - **Responsivo** (celular, tablet, desktop) e acessível por teclado.
 
@@ -77,13 +89,13 @@ Abra <http://localhost:8000>. O painel fica em <http://localhost:8000/painel/>. 
 │   └── estilo.css      Todo o visual: variáveis de tema, molduras, enfeites, animações
 ├── js/
 │   ├── dados.js        TODO o conteúdo do site (window.GEAR_DADOS)
-│   ├── config.js       URL e chave do Supabase (vazio = sem nuvem)
+│   ├── config.js       URL e chave pública do Supabase (vazio = sem nuvem)
 │   ├── comum.js        Funções compartilhadas (tema, molduras, enfeites, rascunho…)
-│   ├── nuvem.js        Leitura, login, publicação e fotos via Supabase
+│   ├── nuvem.js        Leitura, login em 2 etapas, publicação e fotos via Supabase
 │   ├── inicio.js       Monta a página inicial
 │   └── admin.js        Painel de edição
 ├── img/                Logos e fotos
-├── supabase.sql        Tabelas, histórico e regras de segurança do Supabase
+├── supabase.sql        Tabelas, histórico, editores e regras de segurança (igual ao banco)
 └── docs/               Documentação e imagens
 ```
 
@@ -93,7 +105,12 @@ Detalhes de cada arquivo em [docs/arquitetura.md](docs/arquitetura.md).
 
 Fica em **`/painel/`** (por exemplo, `https://roger-mont.github.io/gear-site/painel/`). Não há link para ele no site.
 
-O acesso é por **e-mail e senha + código de um aplicativo autenticador**, e só contas na lista de editores do Supabase podem publicar. Sem o Supabase configurado, o painel fica bloqueado no site público e só abre no seu computador (`localhost`). Detalhes em [docs/supabase.md](docs/supabase.md#segurança-do-login).
+Para entrar:
+1. E-mail e senha.
+2. Código de 6 dígitos de um aplicativo autenticador. No primeiro acesso, aparece um QR code.
+3. A conta precisa estar na lista de editores.
+
+Sem o Supabase configurado, o painel fica bloqueado no site público e só abre no seu computador (`localhost`).
 
 <p align="center">
   <img src="docs/img/site/painel-cores.jpg" alt="Aba Cores do painel" width="860">
@@ -101,7 +118,7 @@ O acesso é por **e-mail e senha + código de um aplicativo autenticador**, e s�
 
 | Aba | O que muda |
 |---|---|
-| Premiações | Adicionar, editar, remover e reordenar resultados |
+| Premiações | Adicionar, editar e remover resultados (a ordem é automática) |
 | Linha do tempo | Marcos do carrossel: ano, título, texto, até 2 fotos, moldura e enfeites |
 | Projetos | Robôs: nome, categoria, ano, selo, descrição, foto, moldura e enfeites |
 | Equipe | Professores coordenadores e liderança estudantil |
@@ -109,18 +126,37 @@ O acesso é por **e-mail e senha + código de um aplicativo autenticador**, e s�
 | Textos das seções | Títulos, textos e nomes no menu; mostrar ou esconder cada seção; imagem do topo |
 | Cores | Paletas prontas ou uma cor de cada vez, com aviso de contraste |
 | Dados do grupo | Nome, sigla, redes sociais e **logos** |
-| Publicar | Baixar/copiar o `dados.js`, ou publicar direto (com Supabase) |
+| Publicar | Publicar no site na hora (Supabase), ou baixar o `dados.js` como cópia de segurança |
 
 Guia completo, aba por aba: [docs/painel.md](docs/painel.md).
 
 ## Publicar mudanças
 
-Há dois modos:
+O site está ligado ao Supabase. Para publicar, entre no painel, edite e clique em **Publicar no site**: a mudança vale na hora, para todo mundo, sem commit.
 
-1. **Sem servidor (padrão).** O painel salva um rascunho no navegador. Para publicar, baixe o `js/dados.js` gerado e substitua o arquivo no repositório. GitHub Pages, Vercel e Netlify atualizam sozinhos.
-2. **Com Supabase (edição ao vivo).** Preencha `js/config.js`, e o painel passa a pedir login e publica na hora para todo mundo. Passo a passo em [docs/supabase.md](docs/supabase.md).
+- Enquanto ninguém publicar pela primeira vez, o site mostra o conteúdo do `js/dados.js`.
+- Ele também é o conteúdo reserva se o Supabase sair do ar.
+- Sem Supabase (`js/config.js` vazio), o painel roda só em `localhost` e publica baixando um `dados.js` novo para o repositório.
 
-Hospedagem e domínio: [docs/publicacao.md](docs/publicacao.md).
+Configuração do Supabase: [docs/supabase.md](docs/supabase.md). Hospedagem e domínio: [docs/publicacao.md](docs/publicacao.md).
+
+## Segurança
+
+| Camada | |
+|---|---|
+| Rota própria | `/painel/`, sem link no site, `noindex` |
+| Senha | Supabase Auth, com limite de tentativas |
+| 2 etapas | Código TOTP de aplicativo autenticador, obrigatório |
+| Editores | Só contas na tabela `editores` publicam |
+| Banco | Regras RLS exigem editor **e** 2 etapas, mesmo pela API |
+| Sessão | Só na aba aberta; sai sozinha depois de 30 min sem uso |
+
+<p align="center">
+  <img src="docs/img/site/painel-login.jpg" alt="Login do painel" width="300">
+  <img src="docs/img/site/painel-2fa.jpg" alt="Verificação em duas etapas" width="300">
+</p>
+
+Testes feitos, pendências e o que fazer em caso de problema: [docs/seguranca.md](docs/seguranca.md).
 
 ## Design (quadro estilo Figma)
 
@@ -144,7 +180,7 @@ Tokens, regras e cada quadro em tamanho real: [docs/design.md](docs/design.md).
 - **CSS:** variáveis (`--roxo`, `--amarelo`…) e `color-mix()` para derivar cores do tema; `clip-path` para o papel rasgado; `scroll-snap` no carrossel; View Transitions entre páginas.
 - **JS:** `IntersectionObserver` para animações e menu ativo; `localStorage` para o rascunho do painel.
 - **Fontes:** Roboto, Roboto Condensed, Roboto Mono e Permanent Marker (Google Fonts).
-- **Opcional:** [Supabase](https://supabase.com) (Postgres, Auth e Storage) via API REST, sem biblioteca.
+- **[Supabase](https://supabase.com):** Postgres com RLS, Auth com MFA TOTP e Storage, via API REST, sem biblioteca.
 - **Testes:** verificados com Playwright (erros de página, layout no celular e no desktop, fluxos do painel).
 
 ## Documentação completa
@@ -155,7 +191,8 @@ Tokens, regras e cada quadro em tamanho real: [docs/design.md](docs/design.md).
 | [docs/conteudo.md](docs/conteudo.md) | Quem edita à mão | Referência completa do `dados.js`, campo por campo |
 | [docs/design.md](docs/design.md) | Design | Marca, cores, fontes, bordas, molduras, enfeites, componentes, espaçamento |
 | [docs/arquitetura.md](docs/arquitetura.md) | Desenvolvimento | Como o código funciona: arquivos, fluxo de dados, tema, nuvem, animações |
-| [docs/supabase.md](docs/supabase.md) | Quem configura | Ligar o Supabase para edição ao vivo |
+| [docs/supabase.md](docs/supabase.md) | Quem configura | Situação do projeto, editores, histórico, backup, como recriar |
+| [docs/seguranca.md](docs/seguranca.md) | Quem configura | Camadas de proteção, testes feitos, pendências, o que fazer em caso de problema |
 | [docs/publicacao.md](docs/publicacao.md) | Quem configura | Rodar localmente e hospedar (GitHub Pages, Vercel, Netlify) |
 
 ## Créditos

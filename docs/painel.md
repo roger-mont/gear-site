@@ -20,8 +20,8 @@ O painel muda tudo o que aparece no site sem mexer em código. Ele fica numa rot
 
 | Modo | Onde fica a edição | Como chega no site |
 |---|---|---|
-| **Sem Supabase** (padrão) | Rascunho salvo **só neste navegador** (`localStorage`) | Baixe o `dados.js` na aba Publicar e substitua `js/dados.js` no repositório |
-| **Com Supabase** | Rascunho no navegador até clicar em **Publicar no site** | Na hora, para todo mundo ([supabase.md](supabase.md)) |
+| **Com Supabase** (configurado) | Rascunho no navegador até clicar em **Publicar no site** | Na hora, para todo mundo ([supabase.md](supabase.md)) |
+| **Sem Supabase** (só em `localhost`) | Rascunho salvo **só neste navegador** (`localStorage`) | Baixe o `dados.js` na aba Publicar e substitua `js/dados.js` no repositório |
 
 - **Ver site com rascunho** (canto superior) abre o site com suas edições. Uma faixa amarela avisa que é o rascunho, com os botões *Ver versão publicada* e *Voltar ao painel*.
 - O status ao lado do título mostra quando o rascunho foi salvo pela última vez. O salvamento é automático a cada mudança.
@@ -142,13 +142,14 @@ Instituições e patrocinadores: nome, tipo (ex.: *Universidade sede*), texto e 
 
 <img src="img/site/painel-publicar.jpg" alt="Aba Publicar" width="760">
 
-- **Sem Supabase:**
+- **Com Supabase:**
+  - **Publicar no site** (também no botão do topo) e **Descartar alterações**;
+  - **Sair**, ao lado, encerra o login;
+  - o bloco recolhido *Cópia de segurança (dados.js)* baixa, copia ou importa o arquivo.
+- **Sem Supabase (localhost):**
   - **Baixar dados.js** ou **Copiar código**;
   - **Importar dados.js**, para continuar de um arquivo salvo;
   - **Descartar rascunho**.
-- **Com Supabase:**
-  - **Publicar no site** e **Descartar alterações**;
-  - a cópia de segurança do `dados.js` fica num bloco recolhido.
 
 ---
 
@@ -156,8 +157,8 @@ Instituições e patrocinadores: nome, tipo (ex.: *Universidade sede*), texto e 
 
 | Jeito | Quando usar |
 |---|---|
-| **Caminho de arquivo** (`img/2025-artbot.jpg`) | Recomendado sem Supabase: suba a foto na pasta `img/` do repositório |
-| **Botão Enviar foto** | Sem Supabase, a foto é reduzida (até 1200 px, JPEG; um PNG com menos de 300 KB fica como está) e vai **dentro** do `dados.js`, por isso prefira poucas. Com Supabase, vai para o Storage e só o endereço fica salvo |
+| **Botão Enviar foto** | **Recomendado.** Com Supabase, a foto é reduzida (até 1200 px) e vai para o bucket `fotos` (JPG, PNG ou WebP, até 5 MB); só o endereço fica salvo. Sem Supabase, a foto é reduzida (até 1200 px, JPEG; um PNG com menos de 300 KB fica como está) e vai **dentro** do `dados.js`, por isso prefira poucas. |
+| **Caminho de arquivo** (`img/2025-artbot.jpg`) | Para fotos que já estão na pasta `img/` do repositório |
 | Vazio | Mostra a ilustração escolhida |
 
 ## Molduras
