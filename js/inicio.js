@@ -14,7 +14,6 @@ window.GEAR.iniciar(() => {
     if (H.foto) hq.querySelector('.foto').innerHTML = `<img src="${esc(H.foto)}" alt="${esc(H.legenda || '')}">`;
     if (H.legenda) document.getElementById('heroi-legenda').textContent = H.legenda;
   }
-  G.acessoSecreto();
 
   // engrenagens decorativas
   document.getElementById('eng-a').innerHTML = G.engrenagem(40, 30, 10);

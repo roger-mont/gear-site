@@ -188,7 +188,6 @@ button,input,select,textarea{font:inherit}
 .marca-uea img{height:54px;width:auto;display:block}
 .tema-claro .rodape{background:var(--bg2)}
 .so-claro{display:none!important}.tema-claro .so-claro{display:block!important}.tema-claro .so-escuro{display:none!important}
-.segredo{cursor:default;user-select:none}
 
 /* projetos */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:36px 28px;padding-top:12px}

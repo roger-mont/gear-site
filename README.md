@@ -33,7 +33,7 @@
 |---|---|
 | **Início** (`index.html`) | Topo com chamada e placar (pódios, títulos, colocações) · faixa “o que fazemos” · **linha do tempo em carrossel**, um marco por ano · conquistas por temporada, com filtro · equipe (professores coordenadores e liderança) · apoio institucional · chamada final · rodapé com os logos do GEAR e da UEA |
 | **Projetos** (`projetos.html`) | Todos os robôs em cartões com foto, filtráveis por categoria |
-| **Painel** (`admin.html`) | Escondido. Edita textos, premiações, marcos, projetos, equipe, apoio, cores, molduras, enfeites e logos |
+| **Painel** (`/painel/`) | Rota própria com login forte (senha + verificação em duas etapas). Edita textos, premiações, marcos, projetos, equipe, apoio, cores, molduras, enfeites e logos |
 
 Destaques:
 
@@ -61,7 +61,7 @@ python3 -m http.server 8000
 npx serve .
 ```
 
-Abra <http://localhost:8000>. O painel fica em <http://localhost:8000/admin.html>.
+Abra <http://localhost:8000>. O painel fica em <http://localhost:8000/painel/>. Em `localhost`, sem Supabase, ele abre em modo local, sem login.
 
 > Também funciona com dois cliques no `index.html`, sem servidor.
 
@@ -71,7 +71,8 @@ Abra <http://localhost:8000>. O painel fica em <http://localhost:8000/admin.html
 .
 ├── index.html          Página inicial
 ├── projetos.html       Página de projetos (robôs)
-├── admin.html          Painel escondido (noindex)
+├── painel/
+│   └── index.html      Painel de edição (rota /painel/, noindex)
 ├── css/
 │   └── estilo.css      Todo o visual: variáveis de tema, molduras, enfeites, animações
 ├── js/
@@ -90,7 +91,9 @@ Detalhes de cada arquivo em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Painel de edição
 
-Para abrir: clique **5 vezes no ©** do rodapé, digite **`geargear`** em qualquer página, ou acesse `admin.html` direto.
+Fica em **`/painel/`** (por exemplo, `https://roger-mont.github.io/gear-site/painel/`). Não há link para ele no site.
+
+O acesso é por **e-mail e senha + código de um aplicativo autenticador**, e só contas na lista de editores do Supabase podem publicar. Sem o Supabase configurado, o painel fica bloqueado no site público e só abre no seu computador (`localhost`). Detalhes em [docs/supabase.md](docs/supabase.md#segurança-do-login).
 
 <p align="center">
   <img src="docs/img/site/painel-cores.jpg" alt="Aba Cores do painel" width="860">

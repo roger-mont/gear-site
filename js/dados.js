@@ -1,5 +1,5 @@
 /* Conteúdo do site do GEAR.
-   Este arquivo pode ser editado à mão ou gerado pelo painel (admin.html → "Baixar dados.js").
+   Este arquivo pode ser editado à mão ou gerado pelo painel (painel/ → "Baixar dados.js").
    Fotos: use um caminho como "img/2025-gear-do-tesouro.jpg" (arquivo dentro da pasta img/)
    ou deixe em branco para mostrar a ilustração. */
 window.GEAR_DADOS = {

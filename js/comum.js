@@ -206,7 +206,7 @@ window.GEAR = (function () {
     if (!d._rascunho) return;
     const b = document.createElement('div');
     b.className = 'rasc';
-    b.innerHTML = '<span>Você está vendo o rascunho do painel (só neste navegador).</span><button type="button" id="rasc-sair">Ver versão publicada</button><a href="admin.html">Voltar ao painel</a>';
+    b.innerHTML = '<span>Você está vendo o rascunho do painel (só neste navegador).</span><button type="button" id="rasc-sair">Ver versão publicada</button><a href="painel/">Voltar ao painel</a>';
     document.body.prepend(b);
     b.querySelector('#rasc-sair').addEventListener('click', () => { descartarRascunhoPergunta(); });
   }
@@ -220,21 +220,6 @@ window.GEAR = (function () {
     try { verPublicado = sessionStorage.getItem('gear-ver-publicado') === '1'; } catch (e) { }
     if (verPublicado) return JSON.parse(JSON.stringify(window.GEAR_DADOS || {}));
     return dados();
-  }
-
-  // Acesso escondido ao painel: clicar 5 vezes no © do rodapé ou digitar "gear" + Enter... ou apenas "geargear"
-  function acessoSecreto() {
-    let cliques = 0, t;
-    document.querySelectorAll('.segredo').forEach(el => el.addEventListener('click', () => {
-      cliques++; clearTimeout(t); t = setTimeout(() => cliques = 0, 1500);
-      if (cliques >= 5) location.href = 'admin.html';
-    }));
-    let buf = '';
-    addEventListener('keydown', e => {
-      if (e.target.closest && e.target.closest('input,textarea,select')) return;
-      buf = (buf + (e.key || '')).slice(-8).toLowerCase();
-      if (buf === 'geargear') location.href = 'admin.html';
-    });
   }
 
   function preencherGeral(d) {
@@ -281,5 +266,5 @@ window.GEAR = (function () {
     [...container.children].forEach((el, i) => { el.style.setProperty('--d', Math.min(i, 8) * 45 + 'ms'); el.classList.remove('surge'); void el.offsetWidth; el.classList.add('surge'); });
   }
 
-  return { ENFEITES, enfeites, ICONES, CONJUNTOS, TEMA_PADRAO, CORES, PALETAS, contraste, aplicarTema, MOLDURAS, quadro, preencherSecoes, animar, surgir, CHAVE, esc, dados, dadosDaPagina, salvarRascunho, descartarRascunho, colocacao, classeMedalha, arte, midia, iniciais, avisoRascunho, acessoSecreto, preencherGeral, engrenagem };
+  return { ENFEITES, enfeites, ICONES, CONJUNTOS, TEMA_PADRAO, CORES, PALETAS, contraste, aplicarTema, MOLDURAS, quadro, preencherSecoes, animar, surgir, CHAVE, esc, dados, dadosDaPagina, salvarRascunho, descartarRascunho, colocacao, classeMedalha, arte, midia, iniciais, avisoRascunho, preencherGeral, engrenagem };
 })();

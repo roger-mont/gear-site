@@ -297,25 +297,79 @@ window.GEAR.iniciar(() => {
     aba = 'publicar'; render();
   }
 
-  // tela de login (só no modo nuvem)
-  function portao(depois) {
+  // ---------- login: senha + verificação em duas etapas + conta de editor ----------
+  function tela(html) {
     let g = document.getElementById('portao');
-    if (g) g.remove();
-    g = document.createElement('div'); g.id = 'portao';
-    g.style.cssText = 'position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:20px';
-    g.innerHTML = `<form class="caixa" style="max-width:380px;width:100%" id="form-login"><h2>Painel do GEAR</h2><p>Entre para editar o site.</p>
+    if (!g) {
+      g = document.createElement('div'); g.id = 'portao';
+      g.style.cssText = 'position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto';
+      document.body.appendChild(g);
+    }
+    g.innerHTML = `<div class="caixa" style="max-width:400px;width:100%"><img src="img/logo-gear-icone.png" alt="" width="56" style="margin-bottom:10px">${html}</div>`;
+    return g;
+  }
+  function erro(er) { const e = $('lg-erro'); if (e) { e.textContent = er.message || String(er); e.style.color = '#ffb3bf'; } }
+  function enviando(f, sim) { const b = f.querySelector('button[type=submit]'); if (b) b.disabled = sim; }
+
+  function portao(depois) {
+    const g = tela(`<h2>Painel do GEAR</h2><p>Acesso restrito à equipe.</p>
+      <form id="form-login" style="display:grid;gap:12px">
       <label for="lg-email">E-mail<input id="lg-email" type="email" autocomplete="username" required></label>
-      <label for="lg-senha">Senha<input id="lg-senha" type="password" autocomplete="current-password" required></label>
+      <label for="lg-senha">Senha<input id="lg-senha" type="password" autocomplete="current-password" required minlength="8"></label>
       <p class="status" id="lg-erro" role="alert"></p>
-      <button class="bt pq am" type="submit">Entrar</button></form>`;
-    document.body.appendChild(g);
+      <button class="bt pq am" type="submit">Entrar</button></form>`);
     $('lg-email').focus();
     $('form-login').addEventListener('submit', async e => {
-      e.preventDefault();
-      const b = g.querySelector('button'); b.disabled = true; $('lg-erro').textContent = '';
-      try { await N.entrar($('lg-email').value.trim(), $('lg-senha').value); g.remove(); depois(); }
-      catch (er) { $('lg-erro').textContent = er.message; $('lg-erro').style.color = '#ffb3bf'; b.disabled = false; }
+      e.preventDefault(); enviando(e.target, true); $('lg-erro').textContent = '';
+      try { await N.entrar($('lg-email').value.trim(), $('lg-senha').value); $('lg-senha').value = ''; segundaEtapa(depois); }
+      catch (er) { erro(er); enviando(e.target, false); }
     });
+  }
+  async function segundaEtapa(depois) {
+    try {
+      const ok = (await N.fatores()).find(f => f.status === 'verified');
+      if (ok) return pedirCodigo(ok.id, depois, false);
+      const novo = await N.cadastrar2fa();
+      pedirCodigo(novo.id, depois, novo);
+    } catch (er) { portao(depois); erro(er); }
+  }
+  function pedirCodigo(id, depois, cadastro) {
+    const qr = cadastro && cadastro.qr ? `<img src="${esc(cadastro.qr)}" alt="QR code para o aplicativo autenticador" width="200" height="200" style="background:#fff;border-radius:10px;padding:8px;margin:6px auto">` : '';
+    tela(`<h2>Verificação em duas etapas</h2>
+      ${cadastro ? `<p>Primeiro acesso: escaneie o QR code com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).</p>${qr}
+        <details style="margin-bottom:10px"><summary class="status">Não consigo escanear</summary><p class="status">Digite esta chave no aplicativo:<br><code style="word-break:break-all">${esc(cadastro.segredo || '')}</code></p></details>`
+        : '<p>Digite o código de 6 dígitos do seu aplicativo autenticador.</p>'}
+      <form id="form-2fa" style="display:grid;gap:12px">
+      <label for="lg-cod">Código<input id="lg-cod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
+      <p class="status" id="lg-erro" role="alert"></p>
+      <button class="bt pq am" type="submit">Confirmar</button>
+      <button class="bt pq" type="button" id="lg-voltar">Voltar</button></form>`);
+    $('lg-cod').focus();
+    $('lg-voltar').addEventListener('click', () => { N.sair(); portao(depois); });
+    $('form-2fa').addEventListener('submit', async e => {
+      e.preventDefault(); enviando(e.target, true); $('lg-erro').textContent = '';
+      try {
+        await N.verificar2fa(id, $('lg-cod').value);
+        if (!(await N.souEditor())) {
+          N.sair();
+          tela(`<h2>Sem permissão</h2><p>Esta conta entrou, mas não está na lista de editores do site. Peça para quem administra o Supabase incluir seu e-mail na tabela <b>editores</b>.</p><button class="bt pq" type="button" id="lg-voltar">Voltar</button>`);
+          $('lg-voltar').addEventListener('click', () => portao(depois));
+          return;
+        }
+        document.getElementById('portao').remove(); vigiarInatividade(); depois();
+      } catch (er) { erro(er); enviando(e.target, false); $('lg-cod').select(); }
+    });
+  }
+  // sai sozinho depois de 30 minutos sem uso
+  function vigiarInatividade() {
+    const LIMITE = 30 * 60 * 1000; let ultimo = Date.now();
+    ['pointerdown', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, () => { ultimo = Date.now(); }, { passive: true }));
+    setInterval(() => { if (Date.now() - ultimo > LIMITE) { N.sair(); location.reload(); } }, 30000);
+  }
+  // sem Supabase: o painel só abre no próprio computador (localhost)
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  function bloqueado() {
+    tela(`<h2>Painel indisponível</h2><p>O login do painel usa o Supabase, que ainda não foi configurado neste site. Veja <b>docs/supabase.md</b> no repositório.</p><a class="bt pq" href="index.html">Voltar ao site</a>`);
   }
 
   function baixar() {
@@ -388,5 +442,7 @@ window.GEAR.iniciar(() => {
   function partir() {
     if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(iniciar); else iniciar(window.claude && window.claude.hot && window.claude.hot.data);
   }
-  if (N.ativa && !N.logado()) portao(partir); else partir();
+  if (N.ativa) { if (N.completo()) { vigiarInatividade(); partir(); } else { N.sair(); portao(partir); } }
+  else if (local) partir();
+  else bloqueado();
 });

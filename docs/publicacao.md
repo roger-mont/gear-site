@@ -18,7 +18,7 @@ python3 -m http.server 8080
 npx serve .
 ```
 
-O painel fica em `http://localhost:8080/admin.html`.
+O painel fica em `http://localhost:8080/painel/` (em localhost, sem Supabase, abre sem login).
 
 ## GitHub Pages (grátis)
 

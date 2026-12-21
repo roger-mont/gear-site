@@ -1,14 +1,18 @@
 # Painel de edição
 
-O painel (`admin.html`) muda tudo o que aparece no site sem mexer em código. Ele não aparece no menu.
+O painel muda tudo o que aparece no site sem mexer em código. Ele fica numa rota própria, **`/painel/`**, sem link no site, e a página tem `noindex`, então não aparece no Google.
 
-**Como abrir**
+**Como entrar**
 
-- Clique **5 vezes** no **©** do rodapé;
-- ou digite **`geargear`** em qualquer página (fora de um campo de texto);
-- ou acesse `seusite/admin.html` direto.
+1. Abra `https://seusite/painel/`.
+2. Digite e-mail e senha.
+3. **Primeiro acesso:** escaneie o QR code com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Authy…) e digite o código de 6 dígitos.
+4. **Nos próximos acessos:** basta o código atual do aplicativo.
 
-A página tem `noindex`, então não aparece no Google.
+- A sessão fica só na aba aberta: fechar a aba encerra o login.
+- Depois de **30 minutos sem uso**, o painel sai sozinho.
+- Só contas na tabela `editores` do Supabase entram. Configuração em [supabase.md](supabase.md).
+- **Sem Supabase:** no site público aparece "Painel indisponível". No seu computador (`localhost` ou abrindo o arquivo), o painel abre em modo local, sem login, e as edições saem pelo **Baixar dados.js**.
 
 ---
 

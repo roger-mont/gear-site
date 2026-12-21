@@ -8,7 +8,7 @@ O site usa só HTML, CSS e JavaScript, **sem build, sem framework e sem dependê
 |---|---|---|
 | `index.html` | ~200 | Página inicial: topo, “o que fazemos”, linha do tempo, conquistas, equipe, apoio, chamada, rodapé |
 | `projetos.html` | ~110 | Página Projetos, com o script da página no próprio arquivo (filtros e cartões) |
-| `admin.html` | ~110 | Painel escondido (`noindex`), com o estilo próprio no arquivo |
+| `painel/index.html` | ~110 | Painel na rota `/painel/` (`noindex`), com `<base href="../">` para usar os mesmos arquivos da raiz |
 | `css/estilo.css` | ~275 | Estilo das páginas públicas: variáveis, componentes, molduras, enfeites, animações |
 | `js/dados.js` | ~465 | **Conteúdo** (`window.GEAR_DADOS`); ver [conteudo.md](conteudo.md) |
 | `js/config.js` | 7 | Endereço e chave pública do Supabase (`window.GEAR_NUVEM`) |
@@ -83,7 +83,6 @@ flowchart LR
 | `colocacao(n)`, `classeMedalha(n)` | “1º lugar” / “Homenagem” e a classe da medalha |
 | `iniciais(nome)` | Iniciais para o avatar, ignorando Prof. e Dr. |
 | `avisoRascunho(d)` | Faixa amarela quando a página mostra o rascunho |
-| `acessoSecreto()` | Cinco cliques no © ou “geargear” abre o painel |
 | `animar(seletor)`, `surgir(el)` | Revelar ao rolar, sombra do cabeçalho, menu ativo, efeito ao filtrar |
 | `esc(v)` | Escapa HTML |
 
@@ -93,11 +92,13 @@ flowchart LR
 |---|---|
 | `ativa` | `true` se `config.js` tem `url` e `chave` |
 | `carregar()` | `GET /rest/v1/site?id=eq.principal&select=dados` |
-| `entrar(email, senha)`, `sair()`, `logado()`, `email()` | `POST /auth/v1/token?grant_type=password` (e `refresh_token`) |
+| `entrar(email, senha)`, `sair()`, `logado()`, `completo()`, `email()` | `POST /auth/v1/token?grant_type=password` (e `refresh_token`). `completo()` = sessão com 2 etapas (`aal2`) |
+| `fatores()`, `cadastrar2fa()`, `verificar2fa(id, código)` | `GET /auth/v1/user`, `POST /auth/v1/factors`, `/factors/{id}/challenge` e `/verify` (TOTP) |
+| `souEditor()` | `GET /rest/v1/editores?user_id=eq.<uid>` |
 | `publicar(dados)` | `POST /rest/v1/site?on_conflict=id` com `Prefer: resolution=merge-duplicates` |
 | `enviarFoto(arquivo)` | `POST /storage/v1/object/fotos/<nome>` e devolve a URL pública |
 
-A chave `anon` é pública por desenho. Quem protege a escrita são as regras de RLS em `supabase.sql`: leitura pública, escrita só para usuários autenticados.
+A chave pública (anon/publishable) pode ficar no código. Quem protege a escrita são as regras de RLS em `supabase.sql`: leitura pública; escrita só quando `pode_editar()` é verdadeiro, ou seja, a conta está em `editores` **e** o token é `aal2` (senha + código). A sessão fica em `sessionStorage` e expira após 30 min sem uso.
 
 ## Tema
 
