@@ -5,7 +5,8 @@
   const ativa = !!(C.url && C.chave);
   const base = String(C.url || '').replace(/\/+$/, '');
   const SESS = 'gear-sessao-v1', CACHE = 'gear-nuvem-cache-v1';
-  const cab = t => ({ apikey: C.chave, Authorization: 'Bearer ' + (t || C.chave) });
+  // chave publishable (sb_publishable_…) não é JWT: vai só no apikey
+  const cab = t => { const h = { apikey: C.chave }; const b = t || (/^eyJ/.test(C.chave || '') ? C.chave : ''); if (b) h.Authorization = 'Bearer ' + b; return h; };
   const prazo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
 
   async function carregar() {
