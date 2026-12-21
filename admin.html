@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel do GEAR</title>
+<link rel="icon" type="image/png" href="img/logo-gear-icone.png">
+<meta name="claude:search" content="Painel escondido para editar todo o site do GEAR sem programar: premiações, marcos com fotos e molduras, projetos, equipe, apoiadores, textos de cada seção e cores, e baixar o arquivo de dados para publicar. Visual escuro com roxo e amarelo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Roboto+Condensed:wght@700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+.adm{max-width:1100px;margin-inline:auto}
+.barra{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 95%,transparent);border-bottom:1px solid var(--line);padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.barra h1{font-size:22px;margin-right:auto;display:flex;gap:10px;align-items:center}
+.barra h1 small{font-family:var(--fonte);font-size:13px;color:var(--mut);font-weight:400}
+.abas{display:flex;gap:6px;overflow-x:auto;margin:24px 0 20px;padding-bottom:4px}
+.abas button{flex:none}
+.painel{display:grid;gap:14px}
+.caixa{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.caixa.dest{border-color:var(--amarelo);background:color-mix(in srgb,var(--amarelo) 7%,var(--card))}
+.caixa h2{font-size:22px;margin-bottom:6px}
+.caixa>p{color:var(--mut);font-size:15px;margin-bottom:14px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.campos .largo{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:500}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,var(--card));color:var(--ink);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.item .topo-it{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.item .topo-it b{margin-right:auto;font-family:var(--titulo);font-size:18px}
+.mini{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.mini.del{border-color:#6b2a35;color:#ffb3bf}
+.img-campo{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.thumb{width:96px;height:72px;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:12px}
+.thumb img,.thumb svg{width:100%;height:100%;object-fit:cover}
+.img-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.img-acoes input[type=file]{display:none}
+.lista{display:grid;gap:12px}
+.status{font-size:14px;color:var(--mut)}
+.status.ok{color:#9fe0b0}
+#saida{font-family:"Roboto Mono",monospace;font-size:13px;min-height:200px}
+ol.passos{color:var(--mut);padding-left:20px;margin:0;display:grid;gap:8px}
+ol.passos b{color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--amarelo)}
+.molds{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.molds legend{font-size:14px;color:var(--mut);font-weight:500;margin-bottom:8px;padding:0}
+.op-mold{position:relative;display:grid;gap:8px;justify-items:center;text-align:center;padding:16px 10px 10px;border:2px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink);font-size:14px;background:var(--bg)}
+.op-mold:has(input:checked){border-color:var(--amarelo);background:color-mix(in srgb,var(--amarelo) 10%,var(--bg))}
+.op-mold:has(input:focus-visible){outline:3px solid var(--amarelo);outline-offset:2px}
+.op-mold input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.op-mold .prev{width:92px;display:block}
+.op-mold .pola{padding:5px 5px 14px}
+.op-mold .pola.m-fita,.op-mold .pola.m-sem{padding:0 0 4px}
+.op-mold .pola.m-rasgado{padding:7px 6px 16px}
+.op-mold .pola.m-cartao{padding:4px 4px 14px;border-radius:8px}
+.op-mold .pola::before,.op-mold .pola.m-fita::after{width:34px;height:10px;top:-6px}
+.op-mold .pola.m-fita::before{left:-8px;top:-4px}.op-mold .pola.m-fita::after{bottom:0;right:-8px;top:auto}
+.op-mold .pola.m-reta::before{margin-left:-17px}
+.op-mold figcaption{display:none}
+.enfs .prev{padding:10px 12px 4px}
+.op-mold .enf{width:24px}.op-mold .enf.larga{width:34px}.op-mold .enf.estreita{width:13px}.op-mold .enf.peq{width:17px}
+.op-mold .enf.tr{top:-9px;right:-8px}.op-mold .enf.lb{left:-11px}.op-mold .enf.lb.larga{left:-15px}.op-mold .enf.rm{right:-8px}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:12px}
+.cor{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font-size:15px}
+.cor input{width:52px;height:44px;padding:2px;border-radius:8px;cursor:pointer;flex:none}
+.cor small{display:block;color:var(--mut);font-family:"Roboto Mono",monospace;font-size:13px}
+.paletas{display:flex;flex-wrap:wrap;gap:10px}
+.paleta{display:grid;gap:8px;min-width:150px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500;text-align:left}
+.paleta:hover{border-color:var(--amarelo)}
+.paleta span{display:flex;height:28px;border-radius:6px;overflow:hidden}
+.paleta i{flex:1}
+.tab-prem td,.tab-prem th{padding:8px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+</style>
+</head>
+<body>
+
+<div class="barra">
+  <h1>Painel do GEAR <small id="status" class="status">Carregando…</small></h1>
+  <a class="bt pq" href="index.html" id="ver-site">Ver site com rascunho</a>
+  <button class="bt pq am" type="button" id="baixar">Baixar dados.js</button>
+</div>
+
+<main class="band" style="padding-top:8px">
+  <div class="adm">
+    <div class="abas" role="tablist" id="abas">
+      <button class="chip" type="button" data-aba="premiacoes" aria-pressed="true">Premiações</button>
+      <button class="chip" type="button" data-aba="marcos" aria-pressed="false">Linha do tempo</button>
+      <button class="chip" type="button" data-aba="projetos" aria-pressed="false">Projetos</button>
+      <button class="chip" type="button" data-aba="equipe" aria-pressed="false">Equipe</button>
+      <button class="chip" type="button" data-aba="apoio" aria-pressed="false">Apoio</button>
+      <button class="chip" type="button" data-aba="secoes" aria-pressed="false">Textos das seções</button>
+      <button class="chip" type="button" data-aba="cores" aria-pressed="false">Cores</button>
+      <button class="chip" type="button" data-aba="geral" aria-pressed="false">Dados do grupo</button>
+      <button class="chip" type="button" data-aba="publicar" aria-pressed="false">Publicar</button>
+    </div>
+    <div id="conteudo" class="painel"></div>
+  </div>
+</main>
+
+<script src="js/dados.js"></script>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/nuvem.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

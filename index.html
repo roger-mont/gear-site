@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEAR Robótica UEA</title>
+<meta name="claude:search" content="Landing page do grupo de robótica GEAR da Escola Superior de Tecnologia da UEA, em Manaus. Mostra a história do grupo numa linha do tempo em carrossel, as premiações por temporada, os professores orientadores, a liderança e os apoiadores. Visual escuro com roxo e amarelo, molduras de polaroid e ilustrações de robôs de sumô.">
+<link rel="icon" type="image/png" href="img/logo-gear-icone.png">
+<meta name="description" content="GEAR — Grupo de Estudos Aplicados à Robótica da Escola Superior de Tecnologia (EST/UEA), Manaus. Robôs de competição feitos no Amazonas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Roboto+Condensed:wght@700&family=Roboto+Mono:wght@500&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="GEAR — início">
+      <img class="logo-img" src="img/logo-gear-icone.png" alt="" data-g-src="logoIcone" width="48" height="44">
+      <span><b data-g="sigla">G.E.A.R.</b><small>EST · UEA</small></span>
+    </a>
+    <nav class="menu" aria-label="Seções">
+      <a href="#historia" data-nav="historia" data-s="historia.menu">História</a>
+      <a href="#conquistas" data-nav="conquistas" data-s="conquistas.menu">Conquistas</a>
+      <a href="#equipe" data-nav="equipe" data-s="equipe.menu">Equipe</a>
+      <a href="#apoio" data-nav="apoio" data-s="apoio.menu">Apoio</a>
+      <a href="projetos.html" data-s="projetos.menu">Projetos</a>
+    </nav>
+    <a class="ig" data-link="instagram" href="https://www.instagram.com/gear.robotica/" data-g="instagramUsuario">@gear.robotica</a>
+  </div>
+</header>
+
+<main>
+  <section class="band heroi" id="inicio">
+    <div class="wrap">
+      <div>
+        <div class="local"><span class="tag" data-s="heroi.tag">#gear · robótica UEA</span><span data-g="cidade">Manaus · AM</span></div>
+        <h1 id="h-titulo" data-g="titulo">Robôs feitos no Amazonas, de volta às arenas do país.</h1>
+        <p class="lead" data-g="descricao">Somos o Grupo de Estudos Aplicados à Robótica da Escola Superior de Tecnologia (EST/UEA).</p>
+        <div class="acoes">
+          <a class="bt am" href="#historia" data-s="heroi.botao1">Ver linha do tempo</a>
+          <a class="bt" href="projetos.html" data-s="heroi.botao2">Conhecer os robôs</a>
+        </div>
+        <div class="numeros" id="numeros"></div>
+      </div>
+      <div class="cena">
+        <figure class="pola" id="heroi-quadro" style="--r:2deg;margin:0">
+          <div class="foto" style="aspect-ratio:5/4">
+            <svg viewBox="0 0 500 400" role="img" aria-label="Ilustração de um robô de sumô roxo do GEAR numa arena">
+              <defs>
+                <radialGradient id="luz" cx=".5" cy="0" r="1"><stop offset="0" stop-color="var(--roxo2)" stop-opacity=".75"/><stop offset="1" stop-color="var(--roxo2)" stop-opacity="0"/></radialGradient>
+                <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#e7e9ee"/><stop offset="1" stop-color="#8d9098"/></linearGradient>
+                <pattern id="pts" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="var(--lilas)" opacity=".35"/></pattern>
+              </defs>
+              <rect width="500" height="400" fill="var(--roxo)"/><rect width="500" height="400" fill="#000" opacity=".42"/>
+              <rect width="500" height="400" fill="url(#pts)"/>
+              <path d="M160 0 H340 L470 330 H30 Z" fill="url(#luz)"/>
+              <g transform="translate(420 70)" fill="var(--roxo)" id="eng-a"></g>
+              <g transform="translate(60 80)" fill="var(--amarelo)" opacity=".9" id="eng-b"></g>
+              <text x="32" y="44" font-family="Permanent Marker,cursive" font-size="26" fill="var(--amarelo)">RCX 2025</text>
+              <rect x="390" y="22" width="84" height="26" rx="5" fill="#0c0a10"/><text x="432" y="40" font-family="Roboto Mono,monospace" font-size="13" fill="#fff" text-anchor="middle">EST · UEA</text>
+              <!-- arena -->
+              <ellipse cx="250" cy="322" rx="225" ry="62" fill="#08070b"/>
+              <ellipse cx="250" cy="314" rx="212" ry="55" fill="#121016"/>
+              <ellipse cx="250" cy="314" rx="200" ry="50" fill="none" stroke="var(--papel)" stroke-width="7"/>
+              <path d="M215 286 V300 M285 286 V300" stroke="#8d8070" stroke-width="5"/>
+              <!-- sombra -->
+              <ellipse cx="250" cy="302" rx="120" ry="16" fill="#000" opacity=".7"/>
+              <!-- rodas -->
+              <rect x="138" y="252" width="34" height="52" rx="8" fill="#0c0a10"/><rect x="328" y="252" width="34" height="52" rx="8" fill="#0c0a10"/>
+              <!-- corpo -->
+              <path d="M150 292 L176 196 H324 L350 292 Z" fill="var(--roxo)"/>
+              <path d="M176 196 H324 L334 232 H166 Z" fill="var(--roxo2)"/>
+              <path d="M180 200 H200 L192 288 H160 Z" fill="#fff" opacity=".08"/>
+              <!-- lâmina -->
+              <path d="M130 296 L150 268 H350 L370 296 Z" fill="url(#metal)"/>
+              <path d="M130 296 H370 L364 306 H136 Z" fill="#5b5e66"/>
+              <!-- placa e bateria -->
+              <rect x="196" y="168" width="108" height="30" rx="4" fill="#2f8a4a"/>
+              <rect x="206" y="174" width="20" height="10" rx="2" fill="#0c0a10"/><rect x="232" y="174" width="12" height="10" rx="2" fill="#cfd3da"/>
+              <rect x="210" y="232" width="80" height="26" rx="4" fill="#0c0a10"/>
+              <text x="250" y="251" font-family="Roboto Condensed,Arial" font-weight="700" font-size="17" fill="#fff" text-anchor="middle">G.E.A.R.</text>
+              <rect x="298" y="206" width="22" height="13" rx="2" fill="#fff"/><text x="309" y="216" font-family="Roboto Mono,monospace" font-size="7" fill="#16121c" text-anchor="middle">EST</text>
+              <!-- sensores -->
+              <circle cx="186" cy="276" r="6" fill="var(--amarelo)"/><circle cx="314" cy="276" r="6" fill="var(--amarelo)"/>
+              <!-- cabo XT60 -->
+              <path d="M276 168 C284 132 316 120 334 134" stroke="#e2433a" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M270 168 C272 140 290 126 300 128" stroke="#16121c" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <rect x="326" y="124" width="30" height="16" rx="3" fill="var(--amarelo)" transform="rotate(24 341 132)"/>
+              <!-- faíscas -->
+              <path d="M398 250 l14 -10 M402 270 l20 2 M392 230 l8 -16" stroke="var(--amarelo)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <figcaption><span id="heroi-legenda">Sumô autônomo · ilustração</span><b>gear</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band pilares" aria-label="O que fazemos" data-sec="pilares">
+    <div class="wrap" id="pilares"></div>
+  </section>
+
+  <section class="band" id="historia" data-sec="historia">
+    <div class="wrap">
+      <div class="cab">
+        <div>
+          <span class="tag" data-s="historia.tag">#linha-do-tempo</span>
+          <h2 data-s="historia.titulo">Nossa história nas arenas</h2>
+          <p class="lead" data-s="historia.texto">Um marco por ano, das origens do grupo ao título de 2026. A história completa dos robôs está na página de projetos.</p>
+        </div>
+        <div class="nav">
+          <button class="bt pq" type="button" id="ant" aria-label="Marco anterior">← Anterior</button>
+          <button class="bt pq" type="button" id="prox" aria-label="Próximo marco">Próximo →</button>
+        </div>
+      </div>
+      <div class="anos" id="anos" role="tablist" aria-label="Anos"></div>
+      <div class="carrossel" id="carrossel" tabindex="0" aria-label="Marcos do GEAR"></div>
+      <p class="dica" id="dica-ilus">As imagens sem foto são ilustrações.</p>
+    </div>
+  </section>
+
+  <section class="band conq" id="conquistas" data-sec="conquistas">
+    <div class="wrap">
+      <div class="cab">
+        <div>
+          <span class="tag" data-s="conquistas.tag">#conquistas</span>
+          <h2 data-s="conquistas.titulo">Resultados em competições</h2>
+          <p class="lead" data-s="conquistas.texto">Colocações do GEAR na RoboCore, no Winter Challenge, na FUCAPI e o reconhecimento da EST/UEA.</p>
+        </div>
+        <div class="filtros" role="group" aria-label="Filtrar resultados">
+          <button class="chip" type="button" data-f="todos" aria-pressed="true">Todos</button>
+          <button class="chip" type="button" data-f="podio" aria-pressed="false">Só pódios</button>
+        </div>
+      </div>
+      <div class="placar" id="placar"></div>
+      <div class="temporadas" id="temporadas"></div>
+    </div>
+  </section>
+
+  <section class="band" id="equipe" data-sec="equipe">
+    <div class="wrap">
+      <div class="cab">
+        <div>
+          <span class="tag" data-s="equipe.tag">#equipe</span>
+          <h2 data-s="equipe.titulo">Quem faz o GEAR</h2>
+          <p class="lead" data-s="equipe.texto">Professores que orientam o grupo e a liderança estudantil da temporada.</p>
+        </div>
+      </div>
+      <div class="grupo"><h3 data-s="equipe.grupo1">Coordenação e orientação</h3><div class="pessoas" id="coordenacao"></div></div>
+      <div class="grupo"><h3 data-s="equipe.grupo2">Liderança estudantil</h3><div class="pessoas" id="lideranca"></div></div>
+    </div>
+  </section>
+
+  <section class="band conq" id="apoio" data-sec="apoio">
+    <div class="wrap">
+      <div class="cab">
+        <div>
+          <span class="tag" data-s="apoio.tag">#parceiros-gear</span>
+          <h2 data-s="apoio.titulo">Apoio institucional e patrocinadores</h2>
+          <p class="lead" data-s="apoio.texto">Instituições e empresas que levam a robótica universitária da UEA às competições nacionais.</p>
+        </div>
+      </div>
+      <div class="apoios" id="apoios"></div>
+    </div>
+  </section>
+
+  <section class="band chamada" data-sec="chamada">
+    <svg class="eng" viewBox="-120 -120 240 240" aria-hidden="true"><g fill="#fff" id="eng-c"></g></svg>
+    <div class="wrap">
+      <div>
+        <h2 data-s="chamada.titulo">Quer apoiar a próxima temporada?</h2>
+        <p data-s="chamada.texto">Peças, viagens e inscrições levam os robôs da EST para as arenas do país. Fale com a equipe pelas redes.</p>
+      </div>
+      <div class="acoes">
+        <a class="bt am" data-link="instagram" href="https://www.instagram.com/gear.robotica/" data-s="chamada.botao1">Instagram</a>
+        <a class="bt" data-link="linkedin" href="https://www.linkedin.com/in/gear-uea" data-s="chamada.botao2">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band rodape" style="padding-block:28px">
+  <div class="wrap">
+    <div class="marcas">
+      <img class="marca-gear" src="img/logo-gear.png" alt="Logo do GEAR" data-g-src="logo" width="96" height="96">
+      <span class="marca-div" aria-hidden="true"></span>
+      <a class="marca-uea" href="https://uea.edu.br/" aria-label="Universidade do Estado do Amazonas"><img class="so-escuro" src="img/uea-branca.svg" alt="" data-g-src="logoInstituicao" height="48"><img class="so-claro" src="img/uea.svg" alt="" data-g-src="logoInstituicaoClara" height="48"></a>
+    </div>
+    <span><span class="segredo" title="">©</span> <span id="ano-atual">2026</span> <span data-g="nome">Grupo de Estudos Aplicados à Robótica</span> · <span data-g="instituicao">Escola Superior de Tecnologia · UEA</span></span>
+    <span><a data-link="instagram" href="https://www.instagram.com/gear.robotica/">Instagram</a> · <a data-link="linkedin" href="https://www.linkedin.com/in/gear-uea">LinkedIn</a> · <a href="projetos.html">Projetos</a></span>
+  </div>
+</footer>
+
+<script src="js/dados.js"></script>
+<script src="js/config.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/nuvem.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

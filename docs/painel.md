@@ -1,0 +1,186 @@
+# Painel de edição
+
+O painel (`admin.html`) muda tudo o que aparece no site sem mexer em código. Ele não aparece no menu.
+
+**Como abrir**
+
+- Clique **5 vezes** no **©** do rodapé;
+- ou digite **`geargear`** em qualquer página (fora de um campo de texto);
+- ou acesse `seusite/admin.html` direto.
+
+A página tem `noindex`, então não aparece no Google.
+
+---
+
+## Como as edições são salvas
+
+| Modo | Onde fica a edição | Como chega no site |
+|---|---|---|
+| **Sem Supabase** (padrão) | Rascunho salvo **só neste navegador** (`localStorage`) | Baixe o `dados.js` na aba Publicar e substitua `js/dados.js` no repositório |
+| **Com Supabase** | Rascunho no navegador até clicar em **Publicar no site** | Na hora, para todo mundo ([supabase.md](supabase.md)) |
+
+- **Ver site com rascunho** (canto superior) abre o site com suas edições. Uma faixa amarela avisa que é o rascunho, com os botões *Ver versão publicada* e *Voltar ao painel*.
+- O status ao lado do título mostra quando o rascunho foi salvo pela última vez. O salvamento é automático a cada mudança.
+- **Descartar rascunho**, na aba Publicar, volta para a versão publicada. É preciso clicar duas vezes, para evitar acidentes.
+
+---
+
+## Abas
+
+### Premiações
+
+<img src="img/site/painel-premiacoes.jpg" alt="Aba Premiações" width="760">
+
+- **Formulário rápido** no topo: ano, competição, categoria, colocação e robô → **Adicionar**. Os campos de competição e categoria sugerem os nomes já usados.
+- **Colocação 0 = Homenagem / reconhecimento.** Aparece como selo roxo e não conta como colocação.
+- Abaixo fica a lista de tudo o que já foi cadastrado, com edição direta nos campos e um botão **Remover**. A ordem no site é automática: por ano, depois por colocação.
+- O placar do topo do site é calculado sozinho:
+  - **pódios** = 1º a 3º lugar;
+  - **títulos** = 1º lugar;
+  - **colocações** = todos os resultados, menos homenagens.
+
+### Linha do tempo
+
+O carrossel da página inicial. Cada marco tem:
+
+| Campo | Observação |
+|---|---|
+| Ano | `2025`, ou um texto como `Origem` (marcos sem número vêm primeiro e ganham uma engrenagem no lugar do ano) |
+| Título e texto | Texto curto, de 2 a 4 linhas |
+| Ilustração | Usada quando não há foto: sumô, seguidor de linha, Artbot, LEGO, evento, troféu, origem (logo do GEAR) |
+| Fotos | Até **duas**, cada uma com legenda |
+| Moldura | Uma das 6 molduras, com prévia |
+| Enfeites | Opcional: um dos 9 conjuntos, com prévia |
+
+O carrossel abre sempre no marco mais recente.
+
+### Projetos
+
+<img src="img/site/painel-projeto.jpg" alt="Edição de um projeto com moldura e enfeites" width="760">
+
+- **+ Adicionar projeto** no fim da lista cria um robô novo.
+- Campos:
+  - nome;
+  - categoria (vira filtro na página Projetos);
+  - ano;
+  - **resultado**, que é o selo amarelo, como `1º lugar · FUCAPI 2026`;
+  - descrição;
+  - ilustração;
+  - foto;
+  - **moldura**;
+  - **enfeites**.
+- No filtro, categorias com “sumô” no nome ficam juntas em **Sumô**, e as com “linha” em **Seguidor de Linha**.
+
+### Equipe
+
+Duas listas, cada pessoa com nome, cargo, detalhe e foto (sem foto, aparecem as iniciais):
+
+- **Coordenação e orientação**: professores.
+- **Liderança estudantil**: capitania e líderes de área.
+
+### Apoio
+
+Instituições e patrocinadores: nome, tipo (ex.: *Universidade sede*), texto e logo. Sem logo, aparece a sigla.
+
+### Textos das seções
+
+<img src="img/site/painel-secoes.jpg" alt="Aba Textos das seções" width="760">
+
+- **Topo:**
+  - etiqueta e título principal;
+  - apresentação;
+  - texto dos dois botões;
+  - **imagem do topo** (vazio = ilustração do robô);
+  - legenda, moldura e enfeites.
+- **Faixa “o que fazemos”:** mostrar ou esconder, e o título e o texto de cada cartão.
+- **Cada seção** (história, conquistas, equipe, apoio):
+  - **Mostrar esta seção**, que também a tira do menu quando desmarcado;
+  - nome no menu;
+  - etiqueta, título e texto.
+- **Chamada final** e **textos da página Projetos**.
+
+### Cores
+
+<img src="img/site/painel-cores.jpg" alt="Aba Cores" width="760">
+
+- **Paletas prontas:** GEAR padrão, Roxo profundo, Grafite e Claro.
+- **9 cores editáveis**, cada uma com seletor:
+
+| Cor | Onde aparece |
+|---|---|
+| Fundo | Fundo da página |
+| Fundo das faixas | Faixas alternadas, rodapé no tema claro |
+| Cartões | Cartões, campos e filtros |
+| Texto | Títulos e texto principal |
+| Texto secundário | Descrições, legendas e menu |
+| Cor principal (roxo) | Hero, selo Homenagem, hover de botões |
+| Cor de apoio (roxo claro) | Contornos e bordas de destaque |
+| Destaque (amarelo) | Botão principal, etiquetas, 1º lugar, fitas |
+| Papel das molduras | Polaroid e papel rasgado |
+
+- As mudanças aparecem na hora.
+- O painel avisa quando o contraste do texto fica abaixo de **4,5 : 1**.
+- Se o fundo for claro, o site entra no **modo claro**:
+  - o logo do GEAR ganha um selo escuro;
+  - o logo da UEA troca para a versão colorida.
+
+### Dados do grupo
+
+<img src="img/site/painel-geral.jpg" alt="Aba Dados do grupo" width="760">
+
+- Sigla, nome, instituição, cidade, Instagram e LinkedIn.
+- **Logos** (PNG ou SVG com fundo transparente):
+  - logo completo do GEAR, no rodapé e no marco Origem;
+  - ícone do GEAR, no cabeçalho e na aba do navegador;
+  - logo da instituição em versão para fundo escuro e em versão para fundo claro.
+
+### Publicar
+
+<img src="img/site/painel-publicar.jpg" alt="Aba Publicar" width="760">
+
+- **Sem Supabase:**
+  - **Baixar dados.js** ou **Copiar código**;
+  - **Importar dados.js**, para continuar de um arquivo salvo;
+  - **Descartar rascunho**.
+- **Com Supabase:**
+  - **Publicar no site** e **Descartar alterações**;
+  - a cópia de segurança do `dados.js` fica num bloco recolhido.
+
+---
+
+## Fotos
+
+| Jeito | Quando usar |
+|---|---|
+| **Caminho de arquivo** (`img/2025-artbot.jpg`) | Recomendado sem Supabase: suba a foto na pasta `img/` do repositório |
+| **Botão Enviar foto** | Sem Supabase, a foto é reduzida (até 1200 px, JPEG; um PNG com menos de 300 KB fica como está) e vai **dentro** do `dados.js`, por isso prefira poucas. Com Supabase, vai para o Storage e só o endereço fica salvo |
+| Vazio | Mostra a ilustração escolhida |
+
+## Molduras
+
+| Moldura | Visual |
+|---|---|
+| Polaroid com fita (padrão) | Papel claro, levemente inclinado, fita amarela |
+| Polaroid reta | Igual, sem inclinação |
+| Só fita adesiva | Foto solta com duas fitas nos cantos |
+| Papel rasgado | Bordas irregulares em cima e embaixo |
+| Cartão roxo | Fundo escuro, contorno roxo, cantos arredondados |
+| Sem moldura | Só a foto com cantos arredondados |
+
+## Enfeites
+
+Figurinhas opcionais nos cantos da foto. Usam as cores do tema e funcionam com qualquer moldura.
+
+| Opção | Peças |
+|---|---|
+| Nenhum | — |
+| Blocos de LEGO | bloco 2×2, bloco 2×1 |
+| LEGO colorido | placa 1×4, peça redonda, bloco 2×1 |
+| Eletrônica | LED, resistor, chip |
+| Placa e bateria | placa microcontroladora, bateria, LED |
+| Sensores e fios | sensor ultrassônico, fio jumper, servo |
+| Mecânica | engrenagem, roda, porca |
+| LEGO + eletrônica | bloco 2×2, resistor, capacitor |
+| Robótica | engrenagem, placa, roda |
+
+<img src="img/site/projetos-enfeites.jpg" alt="Projetos com molduras e enfeites" width="760">

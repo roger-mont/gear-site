@@ -1,0 +1,9 @@
+# sistema
+.DS_Store
+Thumbs.db
+# editores
+.vscode/
+.idea/
+# pacotes gerados
+*.zip
+node_modules/
