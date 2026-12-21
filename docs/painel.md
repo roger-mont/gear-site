@@ -6,8 +6,8 @@ O painel muda tudo o que aparece no site sem mexer em código. Ele fica numa rot
 
 1. Abra `https://seusite/painel/`.
 2. Digite e-mail e senha.
-3. **Primeiro acesso:** escaneie o QR code com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Authy…) e digite o código de 6 dígitos.
-4. **Nos próximos acessos:** basta o código atual do aplicativo.
+
+<img src="img/site/painel-login.jpg" alt="Tela de login do painel" width="380">
 
 - A sessão fica só na aba aberta: fechar a aba encerra o login.
 - Depois de **30 minutos sem uso**, o painel sai sozinho.

@@ -6,7 +6,7 @@
 
 <p align="center">
   Landing page do <b>GEAR – Grupo de Estudos Aplicados à Robótica</b> da Escola Superior de Tecnologia da Universidade do Estado do Amazonas (EST/UEA), em Manaus.<br>
-  HTML, CSS e JavaScript puros, com um painel protegido por login em duas etapas para editar tudo sem programar.
+  HTML, CSS e JavaScript puros, com um painel protegido por login para editar tudo sem programar.
 </p>
 
 <p align="center">
@@ -44,14 +44,14 @@
 |---|---|
 | **Início** (`index.html`) | Topo com chamada e placar (pódios, títulos, colocações) · faixa “o que fazemos” · **linha do tempo em carrossel**, um marco por ano · conquistas por temporada, com filtro · equipe (professores coordenadores e liderança) · apoio institucional · chamada final · rodapé com os logos do GEAR e da UEA |
 | **Projetos** (`projetos.html`) | Todos os robôs em cartões com foto, filtráveis por categoria |
-| **Painel** (`/painel/`) | Rota própria com login forte (senha + verificação em duas etapas). Edita textos, premiações, marcos, projetos, equipe, apoio, cores, molduras, enfeites e logos |
+| **Painel** (`/painel/`) | Rota própria com login (e-mail e senha, só para editores). Edita textos, premiações, marcos, projetos, equipe, apoio, cores, molduras, enfeites e logos |
 
 Destaques:
 
 - **Tudo editável sem código:** textos de cada seção, esconder seções, cores (4 paletas prontas ou seletor de cor), fotos, logos.
 - **6 molduras de foto** (polaroid com fita, polaroid reta, só fita, papel rasgado, cartão roxo, sem moldura) e **9 conjuntos de enfeites** opcionais com 16 peças de LEGO, eletrônica e mecânica.
 - **Edição ao vivo com Supabase:** botão “Publicar no site”, sem trocar arquivo nem fazer commit.
-- **Login forte:** senha + código de aplicativo autenticador, lista de editores e regras no banco.
+- **Login seguro:** e-mail e senha, lista de editores e regras no banco.
 - **Animações discretas** ao rolar e entre páginas, desligadas para quem prefere menos movimento.
 - **Responsivo** (celular, tablet, desktop) e acessível por teclado.
 
@@ -91,7 +91,7 @@ Abra <http://localhost:8000>. O painel fica em <http://localhost:8000/painel/>. 
 │   ├── dados.js        TODO o conteúdo do site (window.GEAR_DADOS)
 │   ├── config.js       URL e chave pública do Supabase (vazio = sem nuvem)
 │   ├── comum.js        Funções compartilhadas (tema, molduras, enfeites, rascunho…)
-│   ├── nuvem.js        Leitura, login em 2 etapas, publicação e fotos via Supabase
+│   ├── nuvem.js        Leitura, login, publicação e fotos via Supabase
 │   ├── inicio.js       Monta a página inicial
 │   └── admin.js        Painel de edição
 ├── img/                Logos e fotos
@@ -107,8 +107,7 @@ Fica em **`/painel/`** (por exemplo, `https://roger-mont.github.io/gear-site/pai
 
 Para entrar:
 1. E-mail e senha.
-2. Código de 6 dígitos de um aplicativo autenticador. No primeiro acesso, aparece um QR code.
-3. A conta precisa estar na lista de editores.
+2. A conta precisa estar na lista de editores.
 
 Sem o Supabase configurado, o painel fica bloqueado no site público e só abre no seu computador (`localhost`).
 
@@ -146,14 +145,12 @@ Configuração do Supabase: [docs/supabase.md](docs/supabase.md). Hospedagem e d
 |---|---|
 | Rota própria | `/painel/`, sem link no site, `noindex` |
 | Senha | Supabase Auth, com limite de tentativas |
-| 2 etapas | Código TOTP de aplicativo autenticador, obrigatório |
 | Editores | Só contas na tabela `editores` publicam |
-| Banco | Regras RLS exigem editor **e** 2 etapas, mesmo pela API |
+| Banco | Regras RLS exigem conta de editor, mesmo pela API |
 | Sessão | Só na aba aberta; sai sozinha depois de 30 min sem uso |
 
 <p align="center">
-  <img src="docs/img/site/painel-login.jpg" alt="Login do painel" width="300">
-  <img src="docs/img/site/painel-2fa.jpg" alt="Verificação em duas etapas" width="300">
+  <img src="docs/img/site/painel-login.jpg" alt="Login do painel" width="380">
 </p>
 
 Testes feitos, pendências e o que fazer em caso de problema: [docs/seguranca.md](docs/seguranca.md).
@@ -180,7 +177,7 @@ Tokens, regras e cada quadro em tamanho real: [docs/design.md](docs/design.md).
 - **CSS:** variáveis (`--roxo`, `--amarelo`…) e `color-mix()` para derivar cores do tema; `clip-path` para o papel rasgado; `scroll-snap` no carrossel; View Transitions entre páginas.
 - **JS:** `IntersectionObserver` para animações e menu ativo; `localStorage` para o rascunho do painel.
 - **Fontes:** Roboto, Roboto Condensed, Roboto Mono e Permanent Marker (Google Fonts).
-- **[Supabase](https://supabase.com):** Postgres com RLS, Auth com MFA TOTP e Storage, via API REST, sem biblioteca.
+- **[Supabase](https://supabase.com):** Postgres com RLS, Auth e Storage, via API REST, sem biblioteca.
 - **Testes:** verificados com Playwright (erros de página, layout no celular e no desktop, fluxos do painel).
 
 ## Documentação completa

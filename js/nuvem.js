@@ -46,14 +46,14 @@
     const p = jwt(j.access_token);
     sessionStorage.setItem(SESS, JSON.stringify({
       access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000,
-      email: (j.user && j.user.email) || p.email || '', uid: p.sub || '', aal: p.aal || 'aal1'
+      email: (j.user && j.user.email) || p.email || '', uid: p.sub || ''
     }));
   }
   function limpar() { try { sessionStorage.removeItem(SESS); localStorage.removeItem(SESS); } catch (e) { } }
   const logado = () => !!sessao();
   const email = () => (sessao() || {}).email || '';
-  // aal2 = entrou com senha E com o código do aplicativo autenticador
-  const completo = () => { const s = sessao(); return !!(s && s.aal === 'aal2' && s.exp > Date.now()); };
+  // sessão desta aba ainda dentro do prazo
+  const valida = () => { const s = sessao(); return !!(s && s.exp > Date.now()); };
 
   async function req(caminho, op, t) {
     let r;
@@ -83,34 +83,6 @@
     } catch (e) { return s.access; }
   }
 
-  // ---------- verificação em duas etapas (TOTP) ----------
-  async function fatores() {
-    const t = await token(); if (!t) throw new Error('Sua sessão expirou. Entre de novo.');
-    const r = await req('/auth/v1/user', { method: 'GET' }, t);
-    if (!r.ok) throw new Error('Não consegui ler sua conta (erro ' + r.status + ').');
-    const u = await r.json();
-    return (u.factors || []).filter(f => f.factor_type === 'totp');
-  }
-  // Primeira vez: cria o fator e devolve o QR code para o aplicativo autenticador
-  async function cadastrar2fa() {
-    const t = await token(); if (!t) throw new Error('Sua sessão expirou. Entre de novo.');
-    for (const f of await fatores()) if (f.status !== 'verified') await req('/auth/v1/factors/' + f.id, { method: 'DELETE' }, t);
-    const r = await req('/auth/v1/factors', { method: 'POST', body: JSON.stringify({ factor_type: 'totp', friendly_name: 'Painel GEAR ' + new Date().toISOString().slice(0, 16), issuer: 'GEAR' }) }, t);
-    if (!r.ok) throw new Error('Não consegui ativar a verificação em duas etapas (erro ' + r.status + '). Ela está ligada no Supabase?');
-    const j = await r.json();
-    return { id: j.id, qr: j.totp && j.totp.qr_code, segredo: j.totp && j.totp.secret };
-  }
-  async function verificar2fa(id, codigo) {
-    const t = await token(); if (!t) throw new Error('Sua sessão expirou. Entre de novo.');
-    const c = await req('/auth/v1/factors/' + id + '/challenge', { method: 'POST', body: '{}' }, t);
-    if (c.status === 429) throw new Error('Muitas tentativas. Espere alguns minutos.');
-    if (!c.ok) throw new Error('Não consegui pedir o código (erro ' + c.status + ').');
-    const ch = await c.json();
-    const v = await req('/auth/v1/factors/' + id + '/verify', { method: 'POST', body: JSON.stringify({ challenge_id: ch.id, code: String(codigo).replace(/\D/g, '') }) }, t);
-    if (v.status === 429) throw new Error('Muitas tentativas. Espere alguns minutos.');
-    if (!v.ok) throw new Error('Código incorreto ou vencido. Use o código atual do aplicativo.');
-    guardar(await v.json());
-  }
   // Só quem está na tabela "editores" pode publicar
   async function souEditor() {
     const t = await token(), s = sessao(); if (!t || !s) return false;
@@ -130,7 +102,7 @@
         body: JSON.stringify({ id: 'principal', dados, atualizado: new Date().toISOString() })
       });
     } catch (e) { throw new Error('Sem conexão com o Supabase. Nada foi publicado.'); }
-    if (r.status === 401 || r.status === 403) throw new Error('Sem permissão para publicar: entre de novo com a verificação em duas etapas, numa conta de editor.');
+    if (r.status === 401 || r.status === 403) throw new Error('Sem permissão para publicar: entre de novo com uma conta de editor.');
     if (!r.ok) throw new Error('O Supabase recusou a gravação (erro ' + r.status + ').');
     try { localStorage.setItem(CACHE, JSON.stringify(dados)); } catch (e) { }
   }
@@ -147,5 +119,5 @@
   }
 
   G.iniciar = iniciar;
-  G.nuvem = { ativa, carregar, logado, completo, email, entrar, sair, fatores, cadastrar2fa, verificar2fa, souEditor, publicar, enviarFoto };
+  G.nuvem = { ativa, carregar, logado, valida, email, entrar, sair, souEditor, publicar, enviarFoto };
 })();

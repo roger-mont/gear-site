@@ -39,7 +39,7 @@ Cada `git push` na `main` atualiza o site.
 
 | Modo | Passos |
 |---|---|
-| **Com Supabase** (configurado) | `/painel/` → senha + código → edite → **Publicar no site**. Pronto, sem commit. |
+| **Com Supabase** (configurado) | `/painel/` → e-mail e senha → edite → **Publicar no site**. Pronto, sem commit. |
 | **Sem Supabase** | Em `localhost`: painel → edite → aba **Publicar** → **Baixar dados.js** → substitua `js/dados.js` no repositório → commit. A hospedagem atualiza sozinha. |
 
 De vez em quando, vale baixar a *Cópia de segurança (dados.js)* no painel e fazer commit dela: é o conteúdo reserva se o Supabase sair do ar.
