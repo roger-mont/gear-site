@@ -17,8 +17,7 @@ create table if not exists public.site_historico (
   guardado_em timestamptz not null default now()
 );
 
--- 3) Quem pode editar: só as contas listadas aqui E que entraram com a
---    verificação em duas etapas (aal2). Para incluir alguém:
+-- 3) Quem pode editar: só as contas listadas aqui. Para incluir alguém:
 --    insert into public.editores (user_id, email)
 --      select id, email from auth.users where email = 'pessoa@exemplo.com';
 create table if not exists public.editores (
@@ -34,8 +33,7 @@ grant usage on schema privado to authenticated;
 
 create or replace function privado.pode_editar() returns boolean
 language sql stable security definer set search_path = public as $$
-  select coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
-     and exists (select 1 from public.editores where user_id = auth.uid());
+  select exists (select 1 from public.editores where user_id = auth.uid());
 $$;
 revoke all on function privado.pode_editar() from public, anon;
 grant execute on function privado.pode_editar() to authenticated;
@@ -55,7 +53,7 @@ drop trigger if exists trg_historico on public.site;
 create trigger trg_historico before update on public.site
   for each row execute function privado.guardar_historico();
 
--- 4) Segurança: qualquer pessoa LÊ o site; só editores com 2 etapas ESCREVEM
+-- 4) Segurança: qualquer pessoa LÊ o site; só editores ESCREVEM
 alter table public.site enable row level security;
 alter table public.site_historico enable row level security;
 alter table public.editores enable row level security;

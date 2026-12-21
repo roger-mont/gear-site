@@ -297,7 +297,7 @@ window.GEAR.iniciar(() => {
     aba = 'publicar'; render();
   }
 
-  // ---------- login: senha + verificação em duas etapas + conta de editor ----------
+  // ---------- login: senha + conta de editor ----------
   function tela(html) {
     let g = document.getElementById('portao');
     if (!g) {
@@ -321,44 +321,18 @@ window.GEAR.iniciar(() => {
     $('lg-email').focus();
     $('form-login').addEventListener('submit', async e => {
       e.preventDefault(); enviando(e.target, true); $('lg-erro').textContent = '';
-      try { await N.entrar($('lg-email').value.trim(), $('lg-senha').value); $('lg-senha').value = ''; segundaEtapa(depois); }
+      try { await N.entrar($('lg-email').value.trim(), $('lg-senha').value); $('lg-senha').value = ''; await conferirEditor(depois); }
       catch (er) { erro(er); enviando(e.target, false); }
     });
   }
-  async function segundaEtapa(depois) {
-    try {
-      const ok = (await N.fatores()).find(f => f.status === 'verified');
-      if (ok) return pedirCodigo(ok.id, depois, false);
-      const novo = await N.cadastrar2fa();
-      pedirCodigo(novo.id, depois, novo);
-    } catch (er) { portao(depois); erro(er); }
-  }
-  function pedirCodigo(id, depois, cadastro) {
-    const qr = cadastro && cadastro.qr ? `<img src="${esc(cadastro.qr)}" alt="QR code para o aplicativo autenticador" width="200" height="200" style="background:#fff;border-radius:10px;padding:8px;margin:6px auto">` : '';
-    tela(`<h2>Verificação em duas etapas</h2>
-      ${cadastro ? `<p>Primeiro acesso: escaneie o QR code com um aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password, Authy…).</p>${qr}
-        <details style="margin-bottom:10px"><summary class="status">Não consigo escanear</summary><p class="status">Digite esta chave no aplicativo:<br><code style="word-break:break-all">${esc(cadastro.segredo || '')}</code></p></details>`
-        : '<p>Digite o código de 6 dígitos do seu aplicativo autenticador.</p>'}
-      <form id="form-2fa" style="display:grid;gap:12px">
-      <label for="lg-cod">Código<input id="lg-cod" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
-      <p class="status" id="lg-erro" role="alert"></p>
-      <button class="bt pq am" type="submit">Confirmar</button>
-      <button class="bt pq" type="button" id="lg-voltar">Voltar</button></form>`);
-    $('lg-cod').focus();
-    $('lg-voltar').addEventListener('click', () => { N.sair(); portao(depois); });
-    $('form-2fa').addEventListener('submit', async e => {
-      e.preventDefault(); enviando(e.target, true); $('lg-erro').textContent = '';
-      try {
-        await N.verificar2fa(id, $('lg-cod').value);
-        if (!(await N.souEditor())) {
-          N.sair();
-          tela(`<h2>Sem permissão</h2><p>Esta conta entrou, mas não está na lista de editores do site. Peça para quem administra o Supabase incluir seu e-mail na tabela <b>editores</b>.</p><button class="bt pq" type="button" id="lg-voltar">Voltar</button>`);
-          $('lg-voltar').addEventListener('click', () => portao(depois));
-          return;
-        }
-        document.getElementById('portao').remove(); vigiarInatividade(); depois();
-      } catch (er) { erro(er); enviando(e.target, false); $('lg-cod').select(); }
-    });
+  async function conferirEditor(depois) {
+    if (!(await N.souEditor())) {
+      N.sair();
+      tela(`<h2>Sem permissão</h2><p>Esta conta entrou, mas não está na lista de editores do site. Peça para quem administra o Supabase incluir seu e-mail na tabela <b>editores</b>.</p><button class="bt pq" type="button" id="lg-voltar">Voltar</button>`);
+      $('lg-voltar').addEventListener('click', () => portao(depois));
+      return;
+    }
+    document.getElementById('portao').remove(); vigiarInatividade(); depois();
   }
   // sai sozinho depois de 30 minutos sem uso
   function vigiarInatividade() {
@@ -442,7 +416,7 @@ window.GEAR.iniciar(() => {
   function partir() {
     if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(iniciar); else iniciar(window.claude && window.claude.hot && window.claude.hot.data);
   }
-  if (N.ativa) { if (N.completo()) { vigiarInatividade(); partir(); } else { N.sair(); portao(partir); } }
+  if (N.ativa) { if (N.valida()) { vigiarInatividade(); partir(); } else { N.sair(); portao(partir); } }
   else if (local) partir();
   else bloqueado();
 });

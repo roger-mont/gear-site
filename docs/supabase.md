@@ -3,7 +3,7 @@
 O Supabase guarda o conteúdo publicado, as fotos e as contas de quem edita. Com ele:
 
 - o botão **Publicar no site** muda o site para todo mundo na hora, sem trocar arquivo;
-- o painel exige login com **verificação em duas etapas** (ver [seguranca.md](seguranca.md)).
+- o painel exige login com e-mail e senha, só para quem está na lista de editores (ver [seguranca.md](seguranca.md)).
 
 ## Situação atual
 
@@ -11,9 +11,9 @@ O Supabase guarda o conteúdo publicado, as fotos e as contas de quem edita. Com
 |---|---|
 | Projeto | **gear-site**, região São Paulo (`sa-east-1`), plano gratuito |
 | URL | `https://fvwvzulobvqirluanrii.supabase.co` |
-| Tabelas, regras, funções e bucket `fotos` | ✅ Criados (migrações `gear_site_inicial` e `funcoes_em_schema_privado`, iguais ao `supabase.sql`) |
+| Tabelas, regras, funções e bucket `fotos` | ✅ Criados (migrações `gear_site_inicial`, `funcoes_em_schema_privado` e `remove_exigencia_2fa`; o resultado é igual ao `supabase.sql`) |
 | `js/config.js` | ✅ Preenchido com a URL e a chave pública (`anon`) |
-| Security Advisor | ✅ Nenhum alerta |
+| Security Advisor | ✅ Nenhum alerta sobre o banco; um aviso de configuração: proteção contra senhas vazadas desligada (plano Pro) |
 | Conteúdo na tabela `site` | Vazia: o site mostra o `js/dados.js` até a primeira publicação |
 | Cadastro público desligado | ⬜ **Pendente** ([passo 3](#3-ajustar-o-login-authentication)) |
 | Regras de senha forte | ⬜ **Pendente** ([passo 3](#3-ajustar-o-login-authentication)) |
@@ -40,7 +40,7 @@ O que o script cria:
 | `public.site` | Uma linha (`id = 'principal'`) com todo o conteúdo em `dados` (JSON) |
 | `public.site_historico` | As 50 últimas versões anteriores, gravadas pelo trigger a cada publicação |
 | `public.editores` | Quem pode publicar (`user_id`, `email`) |
-| `privado.pode_editar()` | Verdadeira só para editor com 2 etapas (`aal2`). Usada nas regras |
+| `privado.pode_editar()` | Verdadeira só para quem está em `editores`. Usada nas regras |
 | `privado.guardar_historico()` | Função do trigger de histórico |
 | Bucket `fotos` | Público, só JPG/PNG/WebP, até 5 MB |
 | Regras (RLS) | Ver a tabela em [seguranca.md](seguranca.md#4-regras-no-banco-rls) |
@@ -51,7 +51,6 @@ O que o script cria:
 |---|---|
 | **Sign In / Providers → Email** | Desligue **Allow new users to sign up** |
 | **Sign In / Providers → Email → Password requirements** | Mínimo de **12** caracteres, com **minúsculas, maiúsculas, números e símbolos** |
-| **Multi-Factor → TOTP (App Authenticator)** | Deixe **Enabled** (já vem ligado) |
 | **Attack Protection** | *(Opcional)* CAPTCHA e **Leaked password protection** (esta no plano pago) |
 
 ## 4. Criar quem edita
@@ -65,21 +64,15 @@ insert into public.editores (user_id, email)
 select id, email from auth.users where email = 'pessoa@exemplo.com';
 ```
 
-4. No primeiro acesso a `/painel/`, a pessoa escaneia o QR code com o aplicativo autenticador.
+4. A pessoa já pode entrar em `/painel/` com o e-mail e a senha.
 
 **Ver quem é editor:** `select email, criado from public.editores;`
 
 **Tirar o acesso:** `delete from public.editores where email = 'pessoa@exemplo.com';`
 
-### Perdeu o celular do autenticador?
+### Esqueceu a senha?
 
-Abra **Authentication → Users → (usuário) → Remove MFA factor**, ou use o SQL Editor:
-
-```sql
-delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'pessoa@exemplo.com');
-```
-
-No próximo login, o painel mostra um QR code novo.
+Abra **Authentication → Users → (usuário) → Send password recovery**. A pessoa recebe um e-mail para criar uma senha nova.
 
 ## 5. Pegar a URL e a chave
 

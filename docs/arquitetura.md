@@ -13,9 +13,9 @@ O site usa só HTML, CSS e JavaScript, **sem build, sem framework e sem dependê
 | `js/dados.js` | ~465 | **Conteúdo** (`window.GEAR_DADOS`); ver [conteudo.md](conteudo.md) |
 | `js/config.js` | 9 | Endereço e chave pública do Supabase (`window.GEAR_NUVEM`) |
 | `js/comum.js` | ~270 | Biblioteca compartilhada (`window.GEAR`) |
-| `js/nuvem.js` | ~150 | Integração com o Supabase: leitura, login em 2 etapas, publicação, fotos (`GEAR.nuvem`, `GEAR.iniciar`) |
+| `js/nuvem.js` | ~150 | Integração com o Supabase: leitura, login, publicação, fotos (`GEAR.nuvem`, `GEAR.iniciar`) |
 | `js/inicio.js` | ~150 | Monta a página inicial a partir dos dados |
-| `js/admin.js` | ~450 | Painel: telas de login e 2FA, abas, formulários, rascunho, importar/exportar, publicação |
+| `js/admin.js` | ~450 | Painel: tela de login, abas, formulários, rascunho, importar/exportar, publicação |
 | `supabase.sql` | ~90 | Tabelas, editores, funções no schema `privado`, regras RLS e bucket de fotos |
 | `img/` | — | Logos (GEAR e UEA) e fotos |
 
@@ -73,16 +73,11 @@ flowchart TD
   B -->|não| L{localhost?}
   L -->|sim| P[Painel em modo local]
   L -->|não| X[Painel indisponível]
-  B -->|sim| S{Sessão aal2 válida<br>nesta aba?}
+  B -->|sim| S{Sessão válida<br>nesta aba?}
   S -->|sim| P2[Painel]
   S -->|não| E[E-mail e senha<br>POST /auth/v1/token]
   E -->|erro| E
-  E --> F{Tem fator TOTP<br>verificado?}
-  F -->|sim| C[Pede o código]
-  F -->|não| Q[Cria o fator<br>POST /auth/v1/factors<br>mostra QR code]
-  Q --> C
-  C -->|challenge + verify| V[Sessão aal2]
-  V --> ED{Está em editores?}
+  E --> ED{Está em editores?}
   ED -->|não| N[Sem permissão<br>encerra a sessão]
   ED -->|sim| P2
   P2 -.->|30 min sem uso| E
@@ -91,8 +86,7 @@ flowchart TD
 | Função (`admin.js`) | Faz |
 |---|---|
 | `portao(depois)` | Tela de e-mail e senha |
-| `segundaEtapa(depois)` | Decide entre cadastrar o autenticador ou pedir o código |
-| `pedirCodigo(id, depois, cadastro)` | Tela do código (com QR code e chave no primeiro acesso), verificação e checagem de editor |
+| `conferirEditor(depois)` | Confere a tabela `editores`; abre o painel ou mostra "Sem permissão" |
 | `vigiarInatividade()` | Sai depois de 30 min sem clique, tecla ou rolagem |
 | `bloqueado()` | Tela "Painel indisponível" (sem Supabase fora de localhost) |
 
@@ -124,13 +118,12 @@ flowchart TD
 |---|---|
 | `ativa` | `true` se `config.js` tem `url` e `chave`. Uma chave JWT (`eyJ…`) também vai no `Authorization`; uma `sb_publishable_…`, só no `apikey` |
 | `carregar()` | `GET /rest/v1/site?id=eq.principal&select=dados` |
-| `entrar(email, senha)`, `sair()`, `logado()`, `completo()`, `email()` | `POST /auth/v1/token?grant_type=password` (e `refresh_token`). `completo()` = sessão com 2 etapas (`aal2`) |
-| `fatores()`, `cadastrar2fa()`, `verificar2fa(id, código)` | `GET /auth/v1/user`, `POST /auth/v1/factors`, `/factors/{id}/challenge` e `/verify` (TOTP) |
+| `entrar(email, senha)`, `sair()`, `logado()`, `valida()`, `email()` | `POST /auth/v1/token?grant_type=password` (e `refresh_token`). `valida()` = há sessão nesta aba, dentro do prazo |
 | `souEditor()` | `GET /rest/v1/editores?user_id=eq.<uid>` |
 | `publicar(dados)` | `POST /rest/v1/site?on_conflict=id` com `Prefer: resolution=merge-duplicates` |
 | `enviarFoto(arquivo)` | `POST /storage/v1/object/fotos/<nome>` e devolve a URL pública |
 
-A chave pública (anon/publishable) pode ficar no código. Quem protege a escrita são as regras de RLS em `supabase.sql`: leitura pública; escrita só quando `privado.pode_editar()` é verdadeiro, ou seja, a conta está em `editores` **e** o token é `aal2` (senha + código). A sessão fica em `sessionStorage` e expira após 30 min sem uso.
+A chave pública (anon/publishable) pode ficar no código. Quem protege a escrita são as regras de RLS em `supabase.sql`: leitura pública; escrita só quando `privado.pode_editar()` é verdadeiro, ou seja, a conta está em `editores`. A sessão fica em `sessionStorage` e expira após 30 min sem uso.
 
 ## Tema
 
