@@ -65,3 +65,11 @@ O painel precisa da barra no fim (`/painel/`). Sem ela, o GitHub Pages redirecio
 - [ ] Conferir se o console (F12) não mostra erros.
 - [ ] Se trocou cores, conferir se o painel não mostra aviso de contraste.
 - [ ] Abrir `/painel/` numa aba anônima e conferir se pede login.
+
+## Cache do navegador
+
+O GitHub Pages deixa os arquivos em cache por cerca de 10 minutos. Por isso, as páginas carregam CSS e JS com um número de versão: `js/admin.js?v=202612211258`.
+
+- **Ao mudar qualquer arquivo em `js/` ou `css/`**, troque o número `?v=` nos três HTML (`index.html`, `projetos.html`, `painel/index.html`). Pode ser a data e a hora. Assim, quem visita baixa a versão nova.
+- Para ver uma mudança na hora, recarregue sem cache: **Ctrl + Shift + R** (no Mac, **Cmd + Shift + R**).
+- Publicações feitas pelo painel (Supabase) **não** dependem disso: o conteúdo é buscado sem cache a cada visita.
